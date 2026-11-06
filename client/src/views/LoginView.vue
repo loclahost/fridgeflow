@@ -32,15 +32,35 @@
 		isError: false,
 	});
 
-	onMounted(() => {
-		if (window.google) {
-			window.google.accounts.id.initialize({
+	const checkGoogleSdk = (retries = 10, delay = 300) => {
+		return new Promise((resolve, reject) => {
+			const attempt = (n) => {
+				if (window.google?.accounts?.id) {
+					resolve(window.google);
+				} else if (n > 0) {
+					setTimeout(() => attempt(n - 1), delay);
+				} else {
+					reject(new Error('Google SDK failed to load. Please check your connection.'));
+				}
+			};
+			attempt(retries);
+		});
+	};
+
+	onMounted(async () => {
+		try {
+			// Safely wait up to ~3 seconds for the script to finish loading
+			const google = await checkGoogleSdk();
+			google.accounts.id.initialize({
 				client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
 				callback: handleGoogleCredentialResponse,
 			});
 
-			window.google.accounts.id.renderButton(document.getElementById('google-signin-btn'), { theme: 'outline', size: 'large', width: '100%' });
-		} else {
+			const buttonContainer = document.getElementById('google-signin-btn');
+			if (buttonContainer) {
+				google.accounts.id.renderButton(buttonContainer, { theme: 'outline', size: 'large', width: '100%' });
+			}
+		} catch (err) {
 			apiMessage.text = 'Google SDK failed to load. Please check your connection.';
 			apiMessage.isError = true;
 		}
