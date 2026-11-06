@@ -16,6 +16,7 @@
 					<input ref="inputRef" type="text" v-model="localData.label" @keyup.enter="handleUpdate" placeholder="Namn..." />
 					<input type="text" v-if="type === 'item'" v-model="localData.itemType" @keyup.enter="handleUpdate" placeholder="Typ..." />
 					<div class="action-row">
+						<button><UserCog />Hantera användare</button>
 						<button @click="handleUpdate" class="save-button"><Check /> Spara</button>
 					</div>
 				</div>
@@ -27,7 +28,7 @@
 <script setup>
 	import { ref, watch, nextTick, computed } from 'vue';
 	import { useStateStore } from '../store/state-store.js';
-	import { Check, X } from '@lucide/vue';
+	import { Check, X, UserCog } from '@lucide/vue';
 	import { useRouter } from 'vue-router';
 	import { createList } from '../api/api';
 	import { v4 as uuidv4 } from 'uuid';
@@ -130,16 +131,21 @@
 		.action-row {
 			display: flex;
 			justify-content: flex-end;
-		}
-		.save-button {
-			background: var(--positive-color, #28a745);
-			color: white;
-			border: none;
-			display: flex;
-			align-items: center;
-			gap: 0.5rem;
-			cursor: pointer;
-			flex: 0;
+			gap: 1rem;
+
+			button {
+				border: none;
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
+				cursor: pointer;
+				flex: 0;
+			}
+
+			.save-button {
+				background: var(--positive-color, #28a745);
+				color: white;
+			}
 		}
 	}
 
