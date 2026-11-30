@@ -53,6 +53,9 @@
 		--negative-bg-hover: rgba(251, 113, 133, 0.3);
 	}
 }
+* {
+	box-sizing: border-box;
+}
 
 #app {
 	margin: 0 auto;
@@ -94,4 +97,18 @@
 			background-color: var(--negative-bg-hover);
 		}
 	}
+}
+
+[data-reka-popper-content-wrapper] {
+	z-index: 1100 !important;
+}
+
+[data-reka-popper-content-wrapper] [role='listbox'] {
+	background-color: var(--bg);
+	color: var(--text);
+	border: 1px solid var(--border);
+	border-radius: 0.5rem;
+	padding: var(--gap);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+	min-width: var(--reka-combobox-trigger-width);
 }

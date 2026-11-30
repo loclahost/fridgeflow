@@ -14,7 +14,21 @@
 
 				<div class="editor-body">
 					<input ref="inputRef" type="text" v-model="localData.label" @keyup.enter="handleUpdate" placeholder="Namn..." />
-					<input type="text" v-if="type === 'item'" v-model="localData.itemType" @keyup.enter="handleUpdate" placeholder="Typ..." />
+					<AutocompleteRoot v-if="type === 'item'" v-model="localData.itemType" :open-on-focus="true">
+						<AutocompleteAnchor>
+							<AutocompleteInput placeholder="Typ..." />
+						</AutocompleteAnchor>
+						<AutocompletePortal>
+							<AutocompleteContent position="popper" :avoid-collisions="true">
+								<AutocompleteEmpty> Inga träffar </AutocompleteEmpty>
+								<AutocompleteViewport>
+									<AutocompleteItem v-for="group in store.groups" :key="group.itemType" :value="group.itemType">
+										{{ group.itemType }}
+									</AutocompleteItem>
+								</AutocompleteViewport>
+							</AutocompleteContent>
+						</AutocompletePortal>
+					</AutocompleteRoot>
 					<div class="action-row">
 						<button v-if="listEdit"><UserCog />Hantera användare</button>
 						<button @click="handleUpdate" class="save-button"><Check /> Spara</button>
@@ -32,6 +46,16 @@
 	import { useRouter } from 'vue-router';
 	import { createList } from '../api/api';
 	import { v4 as uuidv4 } from 'uuid';
+	import {
+		AutocompleteRoot,
+		AutocompleteAnchor,
+		AutocompleteInput,
+		AutocompletePortal,
+		AutocompleteContent,
+		AutocompleteViewport,
+		AutocompleteItem,
+		AutocompleteEmpty,
+	} from 'reka-ui';
 
 	const router = useRouter();
 	const store = useStateStore();
@@ -60,7 +84,7 @@
 		async (newVal) => {
 			if (newVal) {
 				type.value = newVal.type;
-				localData.value = { label: newVal.data.label, itemType: newVal.data.itemType, fId: newVal.data.fId, listId: newVal.data.listId };
+				localData.value = { label: newVal.data.label, itemType: newVal.data.itemType || 'Osorterat', fId: newVal.data.fId, listId: newVal.data.listId };
 				await nextTick();
 				inputRef.value?.focus();
 			}
@@ -133,6 +157,10 @@
 			border-radius: 0.5rem;
 			font-size: 1rem;
 		}
+		input {
+			width: 100%;
+		}
+
 		.action-row {
 			display: flex;
 			justify-content: flex-end;
