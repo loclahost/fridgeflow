@@ -9,7 +9,12 @@
 				<h1>{{ stateStore.list.label }}</h1>
 			</button>
 
-			<button @click.stop="() => stateStore.openItemEditor(stateStore.list._id)" class="button positive" type="button" aria-label="Lägg till vara">
+			<button
+				@click.stop="() => stateStore.openItemEditor({ listId: stateStore.list._id })"
+				class="button positive"
+				type="button"
+				aria-label="Lägg till vara"
+			>
 				<ListPlus />
 			</button>
 		</nav>

@@ -16,7 +16,7 @@
 					<input ref="inputRef" type="text" v-model="localData.label" @keyup.enter="handleUpdate" placeholder="Namn..." />
 					<input type="text" v-if="type === 'item'" v-model="localData.itemType" @keyup.enter="handleUpdate" placeholder="Typ..." />
 					<div class="action-row">
-						<button><UserCog />Hantera användare</button>
+						<button v-if="listEdit"><UserCog />Hantera användare</button>
 						<button @click="handleUpdate" class="save-button"><Check /> Spara</button>
 					</div>
 				</div>
@@ -40,14 +40,19 @@
 	const inputRef = ref(null);
 
 	const editorName = computed(() => {
-		const { type, listId, itemId } = store.activeEdit;
+		const { type, data } = store.activeEdit;
 		switch (type) {
 			case 'item':
-				return itemId ? 'Ändra vara' : 'Skapa vara';
+				return data.fId ? 'Ändra vara' : 'Skapa vara';
 			case 'list':
-				return !!listId ? 'Ändra lista' : 'Skapa lista';
+				return !!data.listId ? 'Ändra lista' : 'Skapa lista';
 		}
 		return 'Nu blev det fel';
+	});
+
+	const listEdit = computed(() => {
+		const { type, data } = store.activeEdit;
+		return type == 'list' && !!data.listId;
 	});
 
 	watch(
