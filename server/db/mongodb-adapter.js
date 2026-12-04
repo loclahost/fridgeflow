@@ -35,8 +35,14 @@ export const useMongoDb = (connectionUri) => {
 		return await userCollection().insertOne({ ...user, createdAt: new Date() });
 	};
 
-	const findUser = async (user) => {
-		return await userCollection().findOne({ oidcId: user.oidcId });
+	const findUser = async (authenticationData) => {
+		if (authenticationData.password) {
+			return await userCollection().findOne({
+				email: authenticationData.email,
+				password: { $ne: null },
+			});
+		}
+		return await userCollection().findOne({ oidcId: authenticationData.oidcId });
 	};
 
 	const updateExisitingUser = async (user, googleUser) => {

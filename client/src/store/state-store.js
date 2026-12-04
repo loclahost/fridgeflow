@@ -66,7 +66,7 @@ export const useStateStore = defineStore('state', () => {
 		}
 
 		if (user.value?.validTo <= Date.now()) {
-			console.log('Not within alid period (' + user.value?.validTo + ' vs ' + Date.now() + ')');
+			console.log('Not within valid period (' + user.value?.validTo + ' vs ' + Date.now() + ')');
 			return false;
 		}
 

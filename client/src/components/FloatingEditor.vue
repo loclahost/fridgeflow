@@ -13,10 +13,12 @@
 				</div>
 
 				<div class="editor-body">
-					<input ref="inputRef" type="text" v-model="localData.label" @keyup.enter="handleUpdate" placeholder="Namn..." />
+					<TextInput ref="inputRef" v-model="localData.label" @keyup.enter="handleUpdate" label="Namn" :hide-label="true" />
 					<AutocompleteRoot v-if="type === 'item'" v-model="localData.itemType" :open-on-focus="true">
 						<AutocompleteAnchor>
-							<AutocompleteInput placeholder="Typ..." />
+							<AutocompleteInput :asChild="true">
+								<TextInput label="Typ" :hide-label="true" />
+							</AutocompleteInput>
 						</AutocompleteAnchor>
 						<AutocompletePortal>
 							<AutocompleteContent position="popper" :avoid-collisions="true">
@@ -30,8 +32,8 @@
 						</AutocompletePortal>
 					</AutocompleteRoot>
 					<div class="action-row">
-						<button v-if="listEdit"><UserCog />Hantera användare</button>
-						<button @click="handleUpdate" class="save-button"><Check /> Spara</button>
+						<BasicButton v-if="listEdit"><UserCog />Hantera användare</BasicButton>
+						<BasicButton @click="handleUpdate" button-type="positive"><Check /> Spara</BasicButton>
 					</div>
 				</div>
 			</div>
@@ -56,6 +58,8 @@
 		AutocompleteItem,
 		AutocompleteEmpty,
 	} from 'reka-ui';
+	import BasicButton from './primitives/BasicButton.vue';
+	import TextInput from './primitives/TextInput.vue';
 
 	const router = useRouter();
 	const store = useStateStore();
@@ -149,36 +153,10 @@
 		flex-direction: column;
 		gap: 0.5rem;
 
-		input,
-		button {
-			flex: 1;
-			padding: 0.75rem;
-			border: 2px solid var(--border);
-			border-radius: 0.5rem;
-			font-size: 1rem;
-		}
-		input {
-			width: 100%;
-		}
-
 		.action-row {
 			display: flex;
 			justify-content: flex-end;
 			gap: 1rem;
-
-			button {
-				border: none;
-				display: flex;
-				align-items: center;
-				gap: 0.5rem;
-				cursor: pointer;
-				flex: 0;
-			}
-
-			.save-button {
-				background: var(--positive-color, #28a745);
-				color: white;
-			}
 		}
 	}
 

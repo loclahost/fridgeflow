@@ -2,18 +2,24 @@
 	<div class="auth-container">
 		<div class="auth-card">
 			<h2>Welcome</h2>
-			<p class="subtitle">Sign in or register with your Google account</p>
+			<div class="login-options">
+				<p class="subtitle">Logga in eller registrera dig</p>
+				<div class="login-option">
+					<div v-if="apiMessage.text" :class="['alert', apiMessage.isError ? 'alert-error' : 'alert-success']">
+						{{ apiMessage.text }}
+					</div>
 
-			<div v-if="apiMessage.text" :class="['alert', apiMessage.isError ? 'alert-error' : 'alert-success']">
-				{{ apiMessage.text }}
+					<div class="google-btn-wrapper">
+						<div id="google-signin-btn"></div>
+					</div>
+				</div>
+				<div class="login-option">
+					<TextInput v-model="email" type="email" label="Email" />
+					<TextInput v-model="password" type="password" label="Lösenord" />
+					<BasicButton @click="handlePasswordLogin">Logga in med lösenord</BasicButton>
+				</div>
 			</div>
-
-			<!-- Google Sign-In Button Container -->
-			<div class="google-btn-wrapper">
-				<div id="google-signin-btn"></div>
-			</div>
-
-			<p v-if="isLoading" class="loading-text">Authenticating with Google...</p>
+			<p v-if="isLoading" class="loading-text">Loggar in...</p>
 		</div>
 	</div>
 </template>
@@ -22,9 +28,14 @@
 	import { ref, reactive, onMounted } from 'vue';
 	import { useRouter } from 'vue-router';
 	import { useStateStore } from '../store/state-store.js';
+	import TextInput from '../components/primitives/TextInput.vue';
+	import BasicButton from '../components/primitives/BasicButton.vue';
 
 	const router = useRouter();
 	const stateStore = useStateStore();
+
+	const email = ref('');
+	const password = ref('');
 
 	const isLoading = ref(false);
 	const apiMessage = reactive({
@@ -79,24 +90,48 @@
 				body: JSON.stringify({ idToken: response.credential }),
 			});
 
-			const data = await res.json();
-
-			if (!res.ok) {
-				throw new Error(data.error || 'Failed to authenticate');
-			}
-
-			stateStore.user = data;
-			if (data.token) {
-				localStorage.setItem('token', data.token);
-			}
-
-			router.push('/lists');
+			await handleLogin(res);
 		} catch (err) {
 			apiMessage.text = err.message || 'Authentication error. Please try again.';
 			apiMessage.isError = true;
 		} finally {
 			isLoading.value = false;
 		}
+	};
+
+	const handlePasswordLogin = async () => {
+		isLoading.value = true;
+		apiMessage.text = '';
+
+		try {
+			const res = await fetch('/auth/password', {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify({ email: email.value, password: password.value }),
+			});
+
+			await handleLogin(res);
+		} catch (err) {
+			console.log(err);
+			apiMessage.text = err.message || 'Authentication error. Please try again.';
+			apiMessage.isError = true;
+		} finally {
+			isLoading.value = false;
+		}
+	};
+
+	const handleLogin = async (loginResponse) => {
+		const data = await loginResponse.json();
+
+		if (!loginResponse.ok) {
+			throw new Error(data.error || 'Failed to authenticate');
+		}
+
+		stateStore.user = data;
+
+		router.push('/lists');
 	};
 </script>
 
@@ -121,6 +156,18 @@
 			0 2px 4px -1px rgba(0, 0, 0, 0.06);
 		width: 100%;
 		max-width: 400px;
+	}
+
+	.login-options {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
+
+		.login-option {
+			display: flex;
+			flex-direction: column;
+			gap: var(--gap);
+		}
 	}
 
 	h2 {
