@@ -1,7 +1,22 @@
 import { useStateStore } from '../store/state-store';
 
-function fetchWithAuth(url, method = 'GET', payload) {
-	return fetchRaw(url, method, payload, { Authorization: `Bearer ${useStateStore().user?.token}` });
+async function fetchWithAuth(url, method = 'GET', payload) {
+	const store = useStateStore();
+	try {
+		return fetchRaw(url, method, payload, { Authorization: `Bearer ${store.user?.token}` });
+	} catch (err) {
+		if (err.status === 401) {
+			const refreshed = await store.refreshToken(); // Updates store.user.token
+
+			if (refreshed) {
+				// Retry once with the new token
+				return await fetchRaw(url, method, payload, {
+					Authorization: `Bearer ${store.user?.token}`,
+				});
+			}
+		}
+		throw err;
+	}
 }
 
 function fetchRaw(url, method = 'GET', payload, headers = {}) {
@@ -13,7 +28,10 @@ function fetchRaw(url, method = 'GET', payload, headers = {}) {
 	return fetch(url, options)
 		.then((response) => {
 			if (!response.ok) {
-				throw new Error(`Response status: ${response.status}`, response);
+				const error = new Error(`Response status: ${response.status}`);
+				error.status = response.status;
+				error.response = response;
+				throw error;
 			}
 			return response.text();
 		})

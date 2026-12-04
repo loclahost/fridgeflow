@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
 import { computed, ref, watch } from 'vue';
-import { useLocalStorage } from '@vueuse/core';
 import { getList as getListData, removeListItem, updateListItem, createListItem, updateList } from '../api/api';
 
 let eventSource = null;
@@ -43,7 +42,7 @@ function findItem(list, itemfId) {
 }
 
 export const useStateStore = defineStore('state', () => {
-	const user = useLocalStorage('user', { token: '', validTo: 0 });
+	const user = ref({ token: '', validTo: 0 });
 	const list = ref([]);
 	const activeEdit = ref(null);
 	const groups = computed(() => {
@@ -71,6 +70,53 @@ export const useStateStore = defineStore('state', () => {
 		}
 
 		return true;
+	}
+
+	async function login(path, credentials) {
+		const loginResponse = await fetch(path, {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(credentials),
+		});
+
+		const data = await loginResponse.json();
+
+		if (!loginResponse.ok) {
+			throw new Error(data.error || 'Failed to authenticate');
+		}
+
+		user.value = data;
+	}
+
+	async function refreshLogin() {
+		console.log('trying to resume existing login');
+		try {
+			const fetchResponse = await fetch(
+				'/auth/refresh',
+				{
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					credentials: 'include',
+				},
+				{ withCredentials: true }
+			);
+			user.value = await fetchResponse.json();
+		} catch (err) {
+			console.log(err);
+			user.value = null;
+		}
+	}
+
+	async function logout() {
+		try {
+			await fetch('/auth/logout');
+		} finally {
+			user.value = null;
+		}
 	}
 
 	function openListEditor(listId, currentValue) {
@@ -130,6 +176,9 @@ export const useStateStore = defineStore('state', () => {
 		list,
 		groups,
 		activeEdit,
+		login,
+		refreshLogin,
+		logout,
 		isUserLoggedIn,
 		getList,
 		renameList,

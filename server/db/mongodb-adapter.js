@@ -64,12 +64,6 @@ export const useMongoDb = (connectionUri) => {
 				{ shared: { $elemMatch: { user: new ObjectId(user._id), allowWrite: true } } },
 			];
 		}
-		console.log(
-			'Access filter for user and list id',
-			user,
-			listId,
-			JSON.stringify(accessFilter, undefined, 2),
-		);
 		return accessFilter;
 	};
 

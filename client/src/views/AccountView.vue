@@ -9,8 +9,8 @@
 	const router = useRouter();
 	const stateStore = useStateStore();
 
-	function logout() {
-		stateStore.user = null;
+	async function logout() {
+		await stateStore.logout();
 		router.push('/login');
 	}
 </script>

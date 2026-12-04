@@ -14,8 +14,12 @@ This is a simple TODO application meant for running in a MongoDB and NodeJS envi
 
 .env containing
 
+- PRODUCTION_HOST The production host
+- DEV_HOST The dev host or http://localhost:5173 if not set
 - DB_CONNECTION The connection string for your MongoDB instance
 - GOOGLE_CLIENT_ID The client id of your google application
+- JWT_SECRET The secret to sign your jwt tokens with
+- REFRESH_SECRET The secret used to sign the refresh cookie
 
 ## Client
 

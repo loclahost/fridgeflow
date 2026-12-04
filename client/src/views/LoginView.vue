@@ -82,15 +82,8 @@
 		apiMessage.text = '';
 
 		try {
-			const res = await fetch('/auth/google', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ idToken: response.credential }),
-			});
-
-			await handleLogin(res);
+			await stateStore.login('/auth/google', { idToken: response.credential });
+			router.push('/lists');
 		} catch (err) {
 			apiMessage.text = err.message || 'Authentication error. Please try again.';
 			apiMessage.isError = true;
@@ -104,15 +97,8 @@
 		apiMessage.text = '';
 
 		try {
-			const res = await fetch('/auth/password', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({ email: email.value, password: password.value }),
-			});
-
-			await handleLogin(res);
+			await stateStore.login('/auth/password', { email: email.value, password: password.value });
+			router.push('/lists');
 		} catch (err) {
 			console.log(err);
 			apiMessage.text = err.message || 'Authentication error. Please try again.';
@@ -120,18 +106,6 @@
 		} finally {
 			isLoading.value = false;
 		}
-	};
-
-	const handleLogin = async (loginResponse) => {
-		const data = await loginResponse.json();
-
-		if (!loginResponse.ok) {
-			throw new Error(data.error || 'Failed to authenticate');
-		}
-
-		stateStore.user = data;
-
-		router.push('/lists');
 	};
 </script>
 
