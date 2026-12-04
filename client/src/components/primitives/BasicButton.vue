@@ -15,6 +15,7 @@
 		display: flex;
 		gap: 0.1rem;
 		align-items: center;
+		justify-content: center;
 
 		&.icon-only {
 			padding: 0.375rem;
