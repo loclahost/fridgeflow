@@ -1,14 +1,19 @@
 <template>
 	<div class="shopping-list-card">
-		<button type="button" class="button positive" @click="$router.push('/lists/' + listPreview._id)"><Pencil /></button>
+		<BasicButton type="button" class="button positive" @click="$router.push('/lists/' + listPreview._id)" :icon-only="true">
+			<Pencil />
+		</BasicButton>
 		{{ listPreview.label }} ({{ numberOfItems }} items)
-		<button type="button" class="button negative" @click="deleteListAndRemoveFromUI(listPreview._id)"><Trash2 /></button>
+		<BasicButton type="button" class="button negative" @click="deleteListAndRemoveFromUI(listPreview._id)" :icon-only="true">
+			<Trash2 />
+		</BasicButton>
 	</div>
 </template>
 <script setup>
 	import { computed } from 'vue';
 	import { deleteList } from '../api/api';
 	import { Trash2, Pencil } from '@lucide/vue';
+	import BasicButton from './primitives/BasicButton.vue';
 
 	const props = defineProps({ listPreview: Object });
 	const emit = defineEmits(['delete']);

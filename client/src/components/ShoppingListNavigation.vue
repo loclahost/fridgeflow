@@ -1,22 +1,22 @@
 <template>
 	<div class="list-navigation-wrapper" ref="navigationRef">
 		<nav class="list-navigation">
-			<button @click="$router.push('/lists')" class="button" type="button" aria-label="Tillbaka till listor">
+			<BasicButton @click="$router.push('/lists')" aria-label="Tillbaka till listor" :icon-only="true">
 				<ChevronLeft />
-			</button>
+			</BasicButton>
 
-			<button type="button" class="button text" @click.stop="() => stateStore.openListEditor(stateStore.list._id, stateStore.list.label)">
+			<BasicButton button-type="text" @click.stop="() => stateStore.openListEditor(stateStore.list._id, stateStore.list.label)">
 				<h1>{{ stateStore.list.label }}</h1>
-			</button>
+			</BasicButton>
 
-			<button
+			<BasicButton
 				@click.stop="() => stateStore.openItemEditor({ listId: stateStore.list._id })"
-				class="button positive"
-				type="button"
+				button-type="positive"
 				aria-label="Lägg till vara"
+				:icon-only="true"
 			>
 				<ListPlus />
-			</button>
+			</BasicButton>
 		</nav>
 	</div>
 </template>
@@ -24,6 +24,7 @@
 	import { ChevronLeft, ListPlus } from '@lucide/vue';
 	import { useTemplateRef } from 'vue';
 	import { useStateStore } from '../store/state-store.js';
+	import BasicButton from './primitives/BasicButton.vue';
 
 	const navigationRef = useTemplateRef('navigationRef');
 	const stateStore = useStateStore();

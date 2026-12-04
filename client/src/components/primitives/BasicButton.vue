@@ -1,8 +1,8 @@
 <template>
-	<button :class="['button', buttonType]" type="button"><slot /></button>
+	<button :class="{ button: true, [buttonType]: true, 'icon-only': iconOnly }" type="button"><slot /></button>
 </template>
 <script setup>
-	defineProps({ buttonType: { type: String, default: 'neutral' } });
+	defineProps({ buttonType: { type: String, default: 'neutral' }, iconOnly: Boolean });
 </script>
 <style lang="scss">
 	.button {
@@ -15,6 +15,10 @@
 		display: flex;
 		gap: 0.1rem;
 		align-items: center;
+
+		&.icon-only {
+			padding: 0.375rem;
+		}
 
 		&.text {
 			background-color: transparent;

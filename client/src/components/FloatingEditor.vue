@@ -7,9 +7,9 @@
 						{{ editorName }}
 					</span>
 
-					<button @click="store.closeEditor" class="close-btn">
+					<BasicButton @click="store.closeEditor" class="close-btn" :icon-only="true">
 						<X />
-					</button>
+					</BasicButton>
 				</div>
 
 				<div class="editor-body">

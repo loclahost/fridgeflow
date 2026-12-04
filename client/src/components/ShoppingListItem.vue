@@ -1,22 +1,23 @@
 <template>
 	<div class="shopping-list-item">
-		<button @click.stop="() => stateStore.openItemEditor(item)" class="button" type="button">
+		<BasicButton @click.stop="() => stateStore.openItemEditor(item)" :icon-only="true">
 			<Pencil />
-		</button>
+		</BasicButton>
 
 		<div class="item-label handle">
 			<span>{{ item.label }}</span>
 		</div>
 
-		<button @click.stop="stateStore.removeItem(item.fId)" class="button negative" type="button">
+		<BasicButton @click.stop="stateStore.removeItem(item.fId)" button-type="negative" :icon-only="true">
 			<Trash2 />
-		</button>
+		</BasicButton>
 	</div>
 </template>
 
 <script setup>
 	import { Trash2, Pencil } from '@lucide/vue';
 	import { useStateStore } from '../store/state-store.js';
+	import BasicButton from './primitives/BasicButton.vue';
 
 	const props = defineProps({
 		item: {
